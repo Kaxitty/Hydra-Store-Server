@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HydraStore</title>
+<style>body{margin:0 auto;max-width:640px;padding:20px;background:#0f0e17;color:#f2f0fa;font-family:system-ui,sans-serif}h1{color:#b69cff}
+article{background:#1c1a29;border-radius:20px;padding:16px;margin:12px 0}small{color:#a7a3bd}button{background:#b69cff;border:0;border-radius:20px;padding:10px 18px}</style>
+<h1>HydraStore</h1><p>Apps shared by the community. Install only files you trust.</p><main id="list">Loading…</main>
+<script>
+const el=(t,s)=>{const e=document.createElement(t);e.textContent=s;return e};
+fetch("/api/apps").then(r=>r.json()).then(apps=>{list.textContent=apps.length?"":"No apps yet.";
+const only=new URLSearchParams(location.search).get("app");for(const a of apps.filter(x=>!only||x.id===only)){const c=el("article",""),b=el("button","Download APK");
+const im=el("img","");im.src=`/api/img/${a.id}/0`;im.width=64;im.style.borderRadius="16px";im.onerror=()=>im.remove();c.append(im,el("h2",a.name),el("small",`${a.dev} · ${(a.size/1048576).toFixed(1)} MB · ${a.downloads} downloads · ${a.reviews?a.stars.toFixed(1)+"/5":"no reviews"}`),el("p",a.desc),b);
+if(a.verified)c.querySelector("h2").append(" ",el("span","✔")),c.querySelector("h2 span").style.color="#3b9cff";const o=el("a"," Open in HydraStore");o.href="hydrastore://app/"+a.id;o.style.color="#b69cff";c.append(o);if(a.sha){const v=el("a"," · VirusTotal");v.href="https://www.virustotal.com/gui/file/"+a.sha;v.style.color="#b69cff";c.append(v)}
+b.onclick=async()=>{b.disabled=true;try{const parts=[];for(let i=0;i<a.chunks;i++){const r=await fetch(`/api/file/${a.id}/${i}`);if(!r.ok)throw 0;parts.push(await r.blob())}
+const l=el("a","");l.href=URL.createObjectURL(new Blob(parts,{type:"application/vnd.android.package-archive"}));l.download=a.name+".apk";l.click();fetch("/api/download/"+a.id,{method:"POST"})}catch{alert("Download failed")}b.disabled=false};
+list.append(c)}}).catch(()=>list.textContent="Server not ready.");
+</script></html>
